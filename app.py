@@ -1,250 +1,265 @@
-# ============================================
-# APLIKASI INTERAKTIF PENENTUAN pH
-# BERBASIS STREAMLIT
-# ============================================
-
+```python
 import streamlit as st
 import math
 
+# Konfigurasi halaman
 st.set_page_config(
-    page_title="Aplikasi Penentuan pH",
+    page_title="Kalkulator pH Larutan",
     page_icon="🧪",
-    layout="centered"
+    layout="wide"
 )
 
-st.title("🧪 Aplikasi Interaktif Penentuan pH")
-st.write("Menghitung pH larutan dengan metode input ganda")
-
-# ============================================
-# PILIH JENIS LARUTAN
-# ============================================
-
-menu = st.selectbox(
-    "Pilih Jenis Larutan",
-    [
-        "Asam Kuat",
-        "Asam Lemah",
-        "Basa Kuat",
-        "Basa Lemah",
-        "Buffer Asam",
-        "Buffer Basa"
-    ]
+# =========================
+# SIDEBAR NAVIGASI
+# =========================
+menu = st.sidebar.radio(
+    "📌 Navigasi",
+    ["Beranda", "Masukan Data", "Hasil pH", "Tentang pH"]
 )
 
-metode = st.radio(
-    "Metode Input",
-    ["Molaritas", "Mol dan Volume"]
-)
+# =========================
+# BERANDA
+# =========================
+if menu == "Beranda":
 
-# ============================================
-# ASAM KUAT
-# ============================================
+    st.title("🧪 KALKULATOR pH LARUTAN")
 
-if menu == "Asam Kuat":
+    st.write("### Selamat Datang")
 
-    st.subheader("Perhitungan pH Asam Kuat")
+    st.write("""
+    Aplikasi ini dibuat untuk membantu anda dalam:
+    
+    • Menganalisis pH larutan  
+    • Menentukan jenis larutan  
+    
+    Gunakan menu navigasi di sebelah kiri untuk memulai.
+    """)
 
-    if metode == "Molaritas":
-        M = st.number_input("Masukkan molaritas asam (M)", min_value=0.0)
+# =========================
+# MASUKAN DATA
+# =========================
+elif menu == "Masukan Data":
 
-        if st.button("Hitung pH"):
-            H = M
-            ph = -math.log10(H)
+    st.title("📥 Masukan Data")
 
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk ASAM KUAT")
+    jenis = st.selectbox(
+        "Pilih Jenis Larutan",
+        [
+            "Asam Kuat",
+            "Asam Lemah",
+            "Basa Kuat",
+            "Basa Lemah",
+            "Buffer Asam",
+            "Buffer Basa"
+        ]
+    )
 
-    else:
-        mol = st.number_input("Masukkan jumlah mol", min_value=0.0)
-        volume = st.number_input("Masukkan volume (L)", min_value=0.0001)
+    st.subheader("Input Parameter")
 
-        if st.button("Hitung pH"):
-            H = mol / volume
-            ph = -math.log10(H)
+    # Opsi input
+    opsi_ka = st.checkbox("Gunakan Ka")
+    opsi_kb = st.checkbox("Gunakan Kb")
+    opsi_m = st.checkbox("Gunakan Molaritas")
+    opsi_n = st.checkbox("Gunakan Normalitas")
 
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk ASAM KUAT")
+    Ka = None
+    Kb = None
+    M = None
+    N = None
 
-# ============================================
-# ASAM LEMAH
-# ============================================
-
-elif menu == "Asam Lemah":
-
-    st.subheader("Perhitungan pH Asam Lemah")
-
-    Ka = st.number_input("Masukkan nilai Ka", min_value=0.0, format="%e")
-
-    if metode == "Molaritas":
-        M = st.number_input("Masukkan molaritas asam (M)", min_value=0.0)
-
-        if st.button("Hitung pH"):
-            H = math.sqrt(Ka * M)
-            ph = -math.log10(H)
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk ASAM LEMAH")
-
-    else:
-        mol = st.number_input("Masukkan jumlah mol", min_value=0.0)
-        volume = st.number_input("Masukkan volume (L)", min_value=0.0001)
-
-        if st.button("Hitung pH"):
-            M = mol / volume
-            H = math.sqrt(Ka * M)
-            ph = -math.log10(H)
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk ASAM LEMAH")
-
-# ============================================
-# BASA KUAT
-# ============================================
-
-elif menu == "Basa Kuat":
-
-    st.subheader("Perhitungan pH Basa Kuat")
-
-    if metode == "Molaritas":
-        M = st.number_input("Masukkan molaritas basa (M)", min_value=0.0)
-
-        if st.button("Hitung pH"):
-            OH = M
-            poh = -math.log10(OH)
-            ph = 14 - poh
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BASA KUAT")
+    if opsi_ka:
+        Ka = st.number_input("Masukkan Ka", min_value=0.0, format="%e")
 
     else:
-        mol = st.number_input("Masukkan jumlah mol", min_value=0.0)
-        volume = st.number_input("Masukkan volume (L)", min_value=0.0001)
+        st.write("Ka : Tidak ada")
 
-        if st.button("Hitung pH"):
-            OH = mol / volume
-            poh = -math.log10(OH)
-            ph = 14 - poh
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BASA KUAT")
-
-# ============================================
-# BASA LEMAH
-# ============================================
-
-elif menu == "Basa Lemah":
-
-    st.subheader("Perhitungan pH Basa Lemah")
-
-    Kb = st.number_input("Masukkan nilai Kb", min_value=0.0, format="%e")
-
-    if metode == "Molaritas":
-        M = st.number_input("Masukkan molaritas basa (M)", min_value=0.0)
-
-        if st.button("Hitung pH"):
-            OH = math.sqrt(Kb * M)
-            poh = -math.log10(OH)
-            ph = 14 - poh
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BASA LEMAH")
+    if opsi_kb:
+        Kb = st.number_input("Masukkan Kb", min_value=0.0, format="%e")
 
     else:
-        mol = st.number_input("Masukkan jumlah mol", min_value=0.0)
-        volume = st.number_input("Masukkan volume (L)", min_value=0.0001)
+        st.write("Kb : Tidak ada")
 
-        if st.button("Hitung pH"):
-            M = mol / volume
-            OH = math.sqrt(Kb * M)
-            poh = -math.log10(OH)
-            ph = 14 - poh
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BASA LEMAH")
-
-# ============================================
-# BUFFER ASAM
-# ============================================
-
-elif menu == "Buffer Asam":
-
-    st.subheader("Perhitungan pH Buffer Asam")
-
-    Ka = st.number_input("Masukkan nilai Ka", min_value=0.0, format="%e")
-
-    if metode == "Molaritas":
-
-        asam = st.number_input("Molaritas asam lemah (M)", min_value=0.0)
-        garam = st.number_input("Molaritas garam (M)", min_value=0.0)
-
-        if st.button("Hitung pH"):
-            pKa = -math.log10(Ka)
-            ph = pKa + math.log10(garam / asam)
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BUFFER ASAM")
+    if opsi_m:
+        M = st.number_input("Masukkan Molaritas (M)", min_value=0.0)
 
     else:
+        st.write("Molaritas : Tidak ada")
 
-        mol_asam = st.number_input("Mol asam lemah", min_value=0.0)
-        mol_garam = st.number_input("Mol garam", min_value=0.0)
-        volume = st.number_input("Volume total (L)", min_value=0.0001)
-
-        if st.button("Hitung pH"):
-            asam = mol_asam / volume
-            garam = mol_garam / volume
-
-            pKa = -math.log10(Ka)
-            ph = pKa + math.log10(garam / asam)
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BUFFER ASAM")
-
-# ============================================
-# BUFFER BASA
-# ============================================
-
-elif menu == "Buffer Basa":
-
-    st.subheader("Perhitungan pH Buffer Basa")
-
-    Kb = st.number_input("Masukkan nilai Kb", min_value=0.0, format="%e")
-
-    if metode == "Molaritas":
-
-        basa = st.number_input("Molaritas basa lemah (M)", min_value=0.0)
-        garam = st.number_input("Molaritas garam (M)", min_value=0.0)
-
-        if st.button("Hitung pH"):
-            pKb = -math.log10(Kb)
-
-            poh = pKb + math.log10(garam / basa)
-            ph = 14 - poh
-
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BUFFER BASA")
+    if opsi_n:
+        N = st.number_input("Masukkan Normalitas (N)", min_value=0.0)
 
     else:
+        st.write("Normalitas : Tidak ada")
 
-        mol_basa = st.number_input("Mol basa lemah", min_value=0.0)
-        mol_garam = st.number_input("Mol garam", min_value=0.0)
-        volume = st.number_input("Volume total (L)", min_value=0.0001)
+    st.session_state["jenis"] = jenis
+    st.session_state["Ka"] = Ka
+    st.session_state["Kb"] = Kb
+    st.session_state["M"] = M
+    st.session_state["N"] = N
 
-        if st.button("Hitung pH"):
-            basa = mol_basa / volume
-            garam = mol_garam / volume
+    st.success("Data berhasil disimpan!")
 
-            pKb = -math.log10(Kb)
+# =========================
+# HASIL pH
+# =========================
+elif menu == "Hasil pH":
 
-            poh = pKb + math.log10(garam / basa)
-            ph = 14 - poh
+    st.title("📊 Hasil Perhitungan pH")
 
-            st.success(f"pH = {ph:.2f}")
-            st.info("Larutan termasuk BUFFER BASA")
+    jenis = st.session_state.get("jenis", None)
+    Ka = st.session_state.get("Ka", None)
+    Kb = st.session_state.get("Kb", None)
+    M = st.session_state.get("M", None)
+    N = st.session_state.get("N", None)
 
-# ============================================
-# FOOTER
-# ============================================
+    if jenis is None:
+        st.warning("Silakan isi data terlebih dahulu pada menu 'Masukan Data'")
+    else:
 
-st.markdown("---")
-st.caption("Project Python - Aplikasi Interaktif Penentuan pH")
+        ph = None
+
+        try:
+
+            # =====================
+            # ASAM KUAT
+            # =====================
+            if jenis == "Asam Kuat":
+
+                if M:
+                    H = M
+                elif N:
+                    H = N
+                else:
+                    H = 0
+
+                ph = -math.log10(H)
+
+            # =====================
+            # ASAM LEMAH
+            # =====================
+            elif jenis == "Asam Lemah":
+
+                if Ka and M:
+                    H = math.sqrt(Ka * M)
+                    ph = -math.log10(H)
+
+            # =====================
+            # BASA KUAT
+            # =====================
+            elif jenis == "Basa Kuat":
+
+                if M:
+                    OH = M
+                elif N:
+                    OH = N
+                else:
+                    OH = 0
+
+                poh = -math.log10(OH)
+                ph = 14 - poh
+
+            # =====================
+            # BASA LEMAH
+            # =====================
+            elif jenis == "Basa Lemah":
+
+                if Kb and M:
+                    OH = math.sqrt(Kb * M)
+                    poh = -math.log10(OH)
+                    ph = 14 - poh
+
+            # =====================
+            # BUFFER ASAM
+            # =====================
+            elif jenis == "Buffer Asam":
+
+                if Ka and M:
+                    pKa = -math.log10(Ka)
+                    ph = pKa
+
+            # =====================
+            # BUFFER BASA
+            # =====================
+            elif jenis == "Buffer Basa":
+
+                if Kb and M:
+                    pKb = -math.log10(Kb)
+                    poh = pKb
+                    ph = 14 - poh
+
+            # =====================
+            # OUTPUT
+            # =====================
+            if ph is not None:
+
+                st.success(f"Jenis Larutan : {jenis}")
+                st.info(f"Nilai pH = {round(ph, 2)}")
+
+                if ph < 7:
+                    st.write("Larutan bersifat ASAM")
+
+                elif ph > 7:
+                    st.write("Larutan bersifat BASA")
+
+                else:
+                    st.write("Larutan bersifat NETRAL")
+
+            else:
+                st.error("Data belum lengkap untuk perhitungan")
+
+        except:
+            st.error("Terjadi kesalahan dalam perhitungan")
+
+# =========================
+# TENTANG pH
+# =========================
+elif menu == "Tentang pH":
+
+    st.title("📘 Tentang pH")
+
+    st.write("""
+    ### Pengertian pH
+    
+    pH adalah ukuran derajat keasaman atau kebasaan suatu larutan.
+    
+    Nilai pH berkisar antara:
+    
+    • pH < 7  → Bersifat asam  
+    • pH = 7  → Netral  
+    • pH > 7  → Bersifat basa  
+    
+    ### Jenis Larutan
+    
+    #### 1. Asam Kuat
+    Asam yang terionisasi sempurna dalam air.
+    
+    Contoh:
+    • HCl  
+    • HNO3  
+    
+    #### 2. Asam Lemah
+    Asam yang terionisasi sebagian dalam air.
+    
+    Contoh:
+    • CH3COOH  
+    
+    #### 3. Basa Kuat
+    Basa yang terionisasi sempurna.
+    
+    Contoh:
+    • NaOH  
+    • KOH  
+    
+    #### 4. Basa Lemah
+    Basa yang terionisasi sebagian.
+    
+    Contoh:
+    • NH4OH  
+    
+    #### 5. Buffer Asam
+    Larutan yang mempertahankan pH asam.
+    
+    #### 6. Buffer Basa
+    Larutan yang mempertahankan pH basa.
+    """)
+```
